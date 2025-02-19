@@ -2,48 +2,28 @@ package org.liu.order;
 
 import lombok.RequiredArgsConstructor;
 import org.liu.common.Order;
-import org.liu.common.ReceiveService;
-import org.liu.common.TransactionComponent;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.TransactionStatus;
-
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * @Author lzs
  * @Date 2023/9/2 9:29
  **/
+@Transactional
 @RequiredArgsConstructor
 @Service
 public class OrderService {
 
     private final OrderRepository orderRepository;
-    private final ReceiveService receiveService;
-    private final TransactionComponent transactionComponent;
-    private static final ExecutorService executorService = Executors.newFixedThreadPool(10);
 
-    public void save(Order order, String executionId) {
-        TransactionStatus transactionStatus = transactionComponent.begin();
+    public void save(Order order) {
         orderRepository.save(order);
-        executorService.execute(() -> {
-            if (receiveService.getByExecutionId(executionId)) {
-                transactionComponent.commit(transactionStatus);
-            } else {
-                transactionComponent.rollback(transactionStatus);
-            }
-        });
     }
 
-    public void edit(Order order, String executionId) {
-        TransactionStatus transactionStatus = transactionComponent.begin();
+    public void edit(Order order) {
         orderRepository.save(order);
-        executorService.execute(() -> {
-            if (receiveService.getByExecutionId(executionId)) {
-                transactionComponent.commit(transactionStatus);
-            } else {
-                transactionComponent.rollback(transactionStatus);
-            }
-        });
+        if (order.getAmount() == 5.0) {
+            throw new RuntimeException("编辑订单失败，orderId=" + order.getId());
+        }
     }
 }

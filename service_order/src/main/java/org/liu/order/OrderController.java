@@ -1,7 +1,6 @@
 package org.liu.order;
 
 import lombok.RequiredArgsConstructor;
-import org.liu.common.Constants;
 import org.liu.common.Order;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,13 +16,13 @@ public class OrderController {
     private final OrderService orderService;
 
     @PostMapping
-    public void save(@RequestBody Order order, @RequestHeader(Constants.HEADER_EXECUTION_ID) String executionId) {
-        orderService.save(order, executionId);
+    public void save(@RequestBody Order order) {
+        orderService.save(order);
     }
 
     @PutMapping
-    public void edit(@RequestBody Order order, @RequestHeader(Constants.HEADER_EXECUTION_ID) String executionId) {
-        orderService.edit(order, executionId);
+    public void edit(@RequestBody Order order) {
+        orderService.edit(order);
     }
 
 }

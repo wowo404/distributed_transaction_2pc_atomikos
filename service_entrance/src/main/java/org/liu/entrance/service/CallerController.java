@@ -17,9 +17,9 @@ public class CallerController {
 
     private final CallerService callerService;
 
-    @GetMapping("/{quantity}")
-    public void call(@PathVariable Integer quantity) {
-        callerService.call(quantity);
+    @GetMapping("/{age}/{amount}/{quantity}")
+    public void call(@PathVariable Integer age, @PathVariable Double amount, @PathVariable Integer quantity) {
+        callerService.call(age, amount, quantity);
     }
 
 }

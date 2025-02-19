@@ -3,10 +3,29 @@ server:
   shutdown: graceful
 
 spring:
+  jta:
+    atomikos:
+      datasource:
+        max-pool-size: 10
+        borrow-connection-timeout: 60
   datasource:
-    url: jdbc:mysql://localhost:3306/2pc_order?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8&autoReconnect=true
+    url: jdbc:mysql://localhost:3306/2pc_order?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8&autoReconnect=true&pinGlobalTxToPhysicalConnection=true
     username: root
     password: 123456
+    xa:
+      data-source-class-name: com.mysql.cj.jdbc.MysqlXADataSource
+  application:
+    name: atomikos-order
+  jersey:
+    application-path: transactions
+
+atomikos:
+  properties:
+    log-base-dir: trx-order
+    serial-jta-transactions: false
+    default-jta-timeout: 30000ms
+
 logging:
   level:
     root: debug
+    com.atomikos: debug

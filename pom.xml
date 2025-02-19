@@ -7,11 +7,11 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>2.7.6</version>
+        <version>2.3.4.RELEASE</version>
     </parent>
 
     <groupId>org.liu</groupId>
-    <artifactId>distributed_transaction_2pc</artifactId>
+    <artifactId>distributed_transaction_atomikos</artifactId>
     <version>1.0-SNAPSHOT</version>
     <modules>
         <module>service_order</module>
@@ -20,6 +20,10 @@
         <module>service_common</module>
     </modules>
     <packaging>pom</packaging>
+
+    <properties>
+        <atomikos.version>5.0.9</atomikos.version>
+    </properties>
 
     <dependencies>
         <dependency>

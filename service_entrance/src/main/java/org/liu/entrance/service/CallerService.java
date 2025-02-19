@@ -1,74 +1,48 @@
 package org.liu.entrance.service;
 
-import cn.hutool.core.util.IdUtil;
-import cn.hutool.core.util.StrUtil;
-import cn.hutool.http.HttpRequest;
-import cn.hutool.http.HttpResponse;
-import cn.hutool.json.JSONUtil;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.liu.common.Constants;
+import org.liu.common.Customer;
 import org.liu.common.Order;
 import org.liu.common.Storage;
 import org.springframework.stereotype.Service;
-
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.atomic.AtomicBoolean;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.RestTemplate;
 
 /**
  * @Author lzs
  * @Date 2023/9/2 9:27
  **/
+@RequiredArgsConstructor
+@Transactional
 @Slf4j
 @Service
 public class CallerService {
 
-    public void call(Integer quantity) {
-        CountDownLatch countDownLatch = new CountDownLatch(2);
-        ExecutorService executorService = Executors.newFixedThreadPool(2);
-        AtomicBoolean status = new AtomicBoolean(false);
-        String uuid = IdUtil.simpleUUID();
-        try {
-            executorService.execute(() -> {
-                try {
-                    Order order = new Order();
-                    order.setId(1L);
-                    order.setAmount(100.0);
-                    HttpResponse response = HttpRequest.put(Constants.URI_ORDER_PUT).header(Constants.HEADER_EXECUTION_ID, uuid).body(JSONUtil.toJsonStr(order)).execute();
-                    if (response.isOk()) {
-                        System.out.println(response.body());
-                        status.set(true);
-                    }
-                } catch (Exception e) {
-                    log.error("请求错误", e);
-                } finally {
-                    countDownLatch.countDown();
-                }
-            });
-            executorService.execute(() -> {
-                try {
-                    Storage storage = new Storage();
-                    storage.setId(1L);
-                    storage.setQuantity(quantity);
-                    HttpResponse response = HttpRequest.put(Constants.URI_STORAGE_PUT).header(Constants.HEADER_EXECUTION_ID, uuid).body(JSONUtil.toJsonStr(storage)).execute();
-                    if (response.isOk()) {
-                        System.out.println(response.body());
-                        status.set(true);
-                    }
-                } catch (Exception e) {
-                    log.error("请求错误", e);
-                } finally {
-                    countDownLatch.countDown();
-                }
-            });
-            countDownLatch.await();
-        } catch (InterruptedException e) {
-            log.error("分布式事务计数器异常", e);
-        } finally {
-            HttpRequest.get(StrUtil.format(Constants.URI_ORDER_RECEIVE_GET, uuid, status.get())).executeAsync();
-            HttpRequest.get(StrUtil.format(Constants.URI_STORAGE_RECEIVE_GET, uuid, status.get())).executeAsync();
-        }
+    private final CustomerService customerService;
+    private final RestTemplate restTemplate;
+
+    public void call(Integer age, Double amount, Integer quantity) {
+        //第一个本地事务
+        Customer customer = new Customer();
+        customer.setId(1L);
+        customer.setName("lzs");
+        customer.setAge(age);
+        customerService.edit(customer);
+        System.out.println("编辑用户成功，customerId=1");
+        //第一个远程调用
+        Order order = new Order();
+        order.setId(1L);
+        order.setAmount(amount);
+        restTemplate.put(Constants.URI_ORDER_PUT, order);
+        System.out.println("编辑订单成功，orderId=1");
+        //第二个远程调用
+        Storage storage = new Storage();
+        storage.setId(1L);
+        storage.setQuantity(quantity);
+        restTemplate.put(Constants.URI_STORAGE_PUT, storage);
+        System.out.println("编辑库存成功，storageId=1");
     }
 
 }
